@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html>
+
+<head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width">
+<link rel="icon" href=/fav.png type="image/gif">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+>
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+      media="print" onload="this.media='all'" />
+<noscript>
+  <link
+          href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+          rel="stylesheet">
+</noscript>
+
+
+<link rel="stylesheet" href="/css/font.css" media="all">
+
+
+
+  
+
+
+<meta property="og:url" content="https://GomezJoaquin.github.io/blogs/ciclo-de-vida-desarrollo-con-agentes/">
+  <meta property="og:site_name" content="Joaquín Gómez">
+  <meta property="og:title" content="Cómo estructuré un proyecto real para que lo construya un agente">
+  <meta property="og:description" content="Un ciclo de vida de desarrollo pensado para que un agente de IA mantenga el hilo entre sesiones: fases, unidades de trabajo verticales y un log de decisiones que la máquina puede leer.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="blogs">
+    <meta property="article:published_time" content="2026-08-16T10:00:00-03:00">
+    <meta property="article:modified_time" content="2026-08-16T10:00:00-03:00">
+    <meta property="article:tag" content="IA">
+    <meta property="article:tag" content="Agentes">
+    <meta property="article:tag" content="Arquitectura">
+    <meta property="article:tag" content="Metodología">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cómo estructuré un proyecto real para que lo construya un agente">
+  <meta name="twitter:description" content="Un ciclo de vida de desarrollo pensado para que un agente de IA mantenga el hilo entre sesiones: fases, unidades de trabajo verticales y un log de decisiones que la máquina puede leer.">
+
+
+<link rel="stylesheet" href="/bootstrap-5/css/bootstrap.min.css" media="all"><link rel="stylesheet" href="/css/header.css" media="all">
+<link rel="stylesheet" href="/css/footer.css" media="all">
+
+
+<link rel="stylesheet" href="/css/theme.css" media="all">
+
+<style>
+    :root {
+        --text-color: #343a40;
+        --text-secondary-color: #6c757d;
+        --text-link-color: #007bff;
+        --background-color: #eaedf0;
+        --secondary-background-color: #64ffda1a;
+        --primary-color: #007bff;
+        --secondary-color: #f8f9fa;
+
+         
+        --text-color-dark: #e4e6eb;
+        --text-secondary-color-dark: #b0b3b8;
+        --text-link-color-dark: #ffffff;
+        --background-color-dark: #18191a;
+        --secondary-background-color-dark: #212529;
+        --primary-color-dark: #ffffff;
+        --secondary-color-dark: #212529;
+    }
+    body {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    html {
+        background-color: var(--background-color) !important;
+    }
+
+    body::-webkit-scrollbar {
+        height: 0px;
+        width: 8px;
+        background-color: var(--background-color);
+    }
+
+    ::-webkit-scrollbar-track {
+        border-radius: 1rem;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border-radius: 1rem;
+        background: #b0b0b0;
+        outline: 1px solid var(--background-color);
+    }
+
+    #search-content::-webkit-scrollbar {
+        width: .5em;
+        height: .1em;
+        background-color: var(--background-color);
+    }
+</style>
+
+
+
+<meta name="description" content="Un ciclo de vida de desarrollo pensado para que un agente de IA mantenga el hilo entre sesiones: fases, unidades de trabajo verticales y un log de decisiones que la máquina puede leer.">
+<link rel="stylesheet" href="/css/single.css">
+
+
+<script defer src="/fontawesome-6/all-6.4.2.js"></script>
+
+
+  
+  
+
+  <title>
+Cómo estructuré un proyecto real para que lo construya un agente | Joaquín Gómez
+
+  </title>
+</head>
+
+<body class="light">
+  
+  
+<script>
+    let localStorageValue = localStorage.getItem("pref-theme");
+    let mediaQuery = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    switch (localStorageValue) {
+        case "dark":
+            document.body.classList.add('dark');
+            break;
+        case "light":
+            document.body.classList.remove('dark');
+            break;
+        default:
+            if (mediaQuery) {
+                document.body.classList.add('dark');
+            }
+            break;
+    }
+</script>
+
+
+
+
+<script>
+    var prevScrollPos = window.pageYOffset;
+    window.addEventListener("scroll", function showHeaderOnScroll() {
+        let profileHeaderElem = document.getElementById("profileHeader");
+        let currentScrollPos = window.pageYOffset;
+        let resetHeaderStyle = false;
+        let showNavBarOnScrollUp =  true ;
+        let showNavBar = showNavBarOnScrollUp ? prevScrollPos > currentScrollPos : currentScrollPos > 0;
+        if (showNavBar) {
+            profileHeaderElem.classList.add("showHeaderOnTop");
+        } else {
+            resetHeaderStyle = true;
+        }
+        if(currentScrollPos === 0) {
+            resetHeaderStyle = true;
+        }
+        if(resetHeaderStyle) {
+            profileHeaderElem.classList.remove("showHeaderOnTop");
+        }
+        prevScrollPos = currentScrollPos;
+    });
+</script>
+
+
+
+<header id="profileHeader">
+    <nav class="pt-3 navbar navbar-expand-lg animate">
+        <div class="container-fluid mx-xs-2 mx-sm-5 mx-md-5 mx-lg-5">
+            
+            <a class="navbar-brand primary-font text-wrap" href="/">
+                
+                Joaquín Gómez
+                
+            </a>
+
+            
+                <div>
+                    <input id="search" autocomplete="off" class="form-control mr-sm-2 d-none d-md-block" placeholder='Ctrl &#43; k to Search...'
+                        aria-label="Search" oninput="searchOnChange(event)">
+                </div>
+            
+
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <svg aria-hidden="true" height="24" viewBox="0 0 16 16" version="1.1" width="24" data-view-component="true">
+                    <path fill-rule="evenodd" d="M1 2.75A.75.75 0 011.75 2h12.5a.75.75 0 110 1.5H1.75A.75.75 0 011 2.75zm0 5A.75.75 0 011.75 7h12.5a.75.75 0 110 1.5H1.75A.75.75 0 011 7.75zM1.75 12a.75.75 0 100 1.5h12.5a.75.75 0 100-1.5H1.75z"></path>
+                </svg>
+            </button>
+
+            
+            <div class="collapse navbar-collapse text-wrap primary-font" id="navbarContent">
+                <ul class="navbar-nav ms-auto text-center">
+                    
+                        <li class="nav-item navbar-text d-block d-md-none">
+                            <div class="nav-link">
+                                <input id="search" autocomplete="off" class="form-control mr-sm-2" placeholder='Ctrl &#43; k to Search...' aria-label="Search" oninput="searchOnChange(event)">
+                            </div>
+                        </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#about" aria-label="about">
+                            About Me
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#experience"
+                            aria-label="experience">
+                            Experience
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#education"
+                            aria-label="education">
+                            Education
+                        </a>
+                    </li>
+                    
+
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#achievements"
+                            aria-label="achievements">
+                            Achievements
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#contact"
+                            aria-label="contact">
+                            Contact
+                        </a>
+                    </li>
+                    
+
+                    
+
+                    
+                    
+                    
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/blogs" title="Blog posts">
+                            
+                            Blog
+                        </a>
+                    </li>
+                    
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        
+                        <div class="text-center">
+                            <button id="theme-toggle">
+                                <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </li>
+                    
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+</header>
+<div id="content">
+<section id="single">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-sm-12 col-md-12 col-lg-9">
+        <div class="pr-lg-4">
+          <div class="title mb-5">
+            <h1 class="text-center mb-4">Cómo estructuré un proyecto real para que lo construya un agente</h1>
+            <div class="text-center">
+              
+                Joaquín Gómez
+                <small>|</small>
+              
+              Aug 16, 2026
+
+              
+              <span id="readingTime">
+                min read
+              </span>
+              
+            </div>
+          </div>
+          
+          <div class="featured-image">
+            <img class="img-fluid mx-auto d-block" src="/images/post.jpg" alt="Cómo estructuré un proyecto real para que lo construya un agente">
+          </div>
+          
+          <article class="page-content  p-2">
+          <p>Trabajar con un agente de IA en un proyecto de un día es fácil. Trabajar con uno durante cuatro meses, sobre una aplicación con backend, frontend, base de datos e integraciones externas, es otra cosa completamente distinta.</p>
+<p>El problema no es la capacidad del modelo. Es que <strong>cada sesión arranca de cero</strong>. El agente no recuerda por qué elegiste <code>DateOnly</code> en lugar de <code>DateTime</code> hace seis semanas, ni que ya descartaste un estado intermedio en la máquina de estados porque el cliente lo pidió así. Sin ese contexto, propone lo razonable — que muchas veces es exactamente lo que ya habías decidido no hacer.</p>
+<p>La documentación tradicional no resuelve esto. Un README está escrito para que un humano se oriente; un agente necesita algo más parecido a un archivo de configuración: preciso, sin ambigüedad y barato de incluir en cada sesión.</p>
+<p>Lo que sigue es la estructura que terminé usando en una aplicación de gestión interna (.NET + React + SQL Server), después de varias iteraciones fallidas.</p>
+<h2 id="tres-fases-tres-carpetas">Tres fases, tres carpetas</h2>
+<p>La estructura vive en una carpeta en la raíz del repo, versionada junto al código:</p>
+<pre tabindex="0"><code>proyecto/
+├── inception/
+│   ├── product.md
+│   ├── architecture.md
+│   ├── requirements.md
+│   └── bugs.md
+├── construction/
+│   └── bolts/
+│       ├── bolt-01/
+│       ├── bolt-02/
+│       └── ...
+├── operations/
+├── builder-skills/
+└── state.json
+</code></pre><p><strong>Inception</strong> responde <em>qué</em> y <em>por qué</em>: la visión del producto, los usuarios y sus roles, el stack, las integraciones externas, el modelo de datos. Se escribe una vez y se toca poco.</p>
+<p><strong>Construction</strong> responde <em>cómo se está construyendo ahora</em>.</p>
+<p><strong>Operations</strong> responde <em>cómo se opera en producción</em>. Voy a ser honesto: en este proyecto quedó prácticamente vacía hasta el final. Volveré sobre eso.</p>
+<h2 id="bolts-no-sprints">Bolts, no sprints</h2>
+<p>La unidad de trabajo no es un sprint. Es lo que terminé llamando un <strong>bolt</strong>: un corte vertical completo del sistema, cerrado por criterios de aceptación en vez de por tiempo.</p>
+<p>Un bolt típico se ve así:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span># Bolt 01: Modelo de datos base + APIs maestras
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Estado: ✅ Completado
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Alcance
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> Setup de la solución (Web API + proyecto de frontend)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> Modelo de datos: entidades maestras y su relación N:N
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> Migraciones iniciales
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> Endpoints CRUD REST
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> Componentes de UI para los ABMs
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> Datos seed
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Requerimientos cubiertos
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> REQ.04, REQ.05
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## Criterios de aceptación
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> ✅ CRUD completo para las entidades maestras
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> ✅ Validación de unicidad de nombres
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> ✅ API documentada
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> ✅ Pantallas de administración funcionales
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> ✅ Compose con hot reload
+</span></span></code></pre></div><p>La diferencia con un sprint importa más de lo que parece. Un sprint está acotado por tiempo: si no terminaste, arrastrás. Un bolt está acotado por alcance y <strong>cierra con una lista que el agente puede verificar por sí mismo</strong>. Eso cambia la conversación: en vez de &ldquo;seguí trabajando en esto&rdquo;, el prompt es &ldquo;el bolt 3 declara estos cinco criterios, verificá cuáles se cumplen&rdquo;.</p>
+<p>También cambia la granularidad correcta. Mis primeros bolts eran demasiado grandes — &ldquo;todo el módulo transaccional&rdquo; — y el agente se perdía a mitad de camino. Los que funcionaron fueron los que cabían en dos o tres sesiones de trabajo y tocaban las tres capas: datos, API y UI. Un bolt que solo toca el backend deja la mitad del criterio de aceptación sin poder verificarse.</p>
+<h2 id="el-log-de-decisiones-la-pieza-que-más-rindió">El log de decisiones: la pieza que más rindió</h2>
+<p>De todo lo que probé, esto es lo que más diferencia hizo. Un único archivo <code>state.json</code> con el estado del proyecto y — la parte importante — un diccionario de decisiones tomadas:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;phase&#34;</span>: <span style="color:#e6db74">&#34;construction&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;currentBolt&#34;</span>: <span style="color:#e6db74">&#34;bolt-07&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;stack&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;backend&#34;</span>: <span style="color:#e6db74">&#34;.NET&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;frontend&#34;</span>: <span style="color:#e6db74">&#34;React + TypeScript&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;database&#34;</span>: <span style="color:#e6db74">&#34;SQL Server&#34;</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;bolts&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;bolt-01&#34;</span>: <span style="color:#e6db74">&#34;complete&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;bolt-02&#34;</span>: <span style="color:#e6db74">&#34;complete&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;bolt-07&#34;</span>: <span style="color:#e6db74">&#34;in-progress&#34;</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;decisions&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;timezone&#34;</span>: <span style="color:#e6db74">&#34;Se almacena con offset explícito. Reloj inyectable, nunca DateTime.Now directo.&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;fechas-operativas&#34;</span>: <span style="color:#e6db74">&#34;Tipo fecha sin hora. Formato de display: dd/mm/aaaa.&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;estados&#34;</span>: <span style="color:#e6db74">&#34;Tres estados. Sin estado intermedio de cierre — se evaluó y se descartó.&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;design-system&#34;</span>: <span style="color:#e6db74">&#34;Los formularios se componen desde un único módulo de campos. Un solo lugar para cambiar estilos.&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;campos-redundantes&#34;</span>: <span style="color:#e6db74">&#34;Se eliminaron dos campos del modelo local porque se resuelven desde la API externa.&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Tres razones por las que esto funciona mejor que escribirlo en prosa:</p>
+<ol>
+<li><strong>Es determinista de leer.</strong> No hay que interpretar párrafos ni decidir qué sección es relevante. El agente lo parsea entero.</li>
+<li><strong>Es barato.</strong> Entra completo en el contexto de cada sesión sin competir con el código por espacio.</li>
+<li><strong>Registra los descartes.</strong> Esta es la clave. <code>&quot;Sin estado intermedio de cierre — se evaluó y se descartó&quot;</code> evita que el agente vuelva a proponerlo, que es exactamente lo que hacía antes de tener el archivo.</li>
+</ol>
+<p>La mayoría de las decisiones que anoté no son técnicamente interesantes. Son aburridas y específicas: cómo se formatean las fechas, dónde viven los estilos de formulario, qué campo se resuelve desde dónde. Justamente por eso hay que escribirlas — nadie las recuerda y todas se re-litigan.</p>
+<p><strong>El costo:</strong> el log se pudre si no lo actualizás en el mismo commit que el cambio. Un archivo de decisiones desactualizado es peor que no tenerlo, porque el agente confía en él. Lo traté como parte del diff, no como documentación aparte.</p>
+<h2 id="skills-por-dominio">Skills por dominio</h2>
+<p>La última pieza son las <em>builder-skills</em>: archivos markdown cortos, uno por área, que el agente carga solo cuando la necesita.</p>
+<pre tabindex="0"><code>builder-skills/
+├── data-model.md          # convenciones del modelo
+├── database-naming.md     # nomenclatura de tablas y columnas
+├── frontend-ui.md         # composición de pantallas
+├── grids-tables.md        # comportamiento de grillas y edición inline
+├── security.md            # autenticación y autorización
+└── integration.md         # patrones de consumo de APIs externas
+</code></pre><p>La idea es simple: cuando el agente va a tocar una grilla, <code>grids-tables.md</code> le dice cómo se comportan las grillas <em>en este proyecto</em> — no cómo se comportan las grillas en general. Es conocimiento del proyecto empaquetado en el formato que el agente consume.</p>
+<p>Lo que aprendí de estos archivos: <strong>tienen que ser prescriptivos, no descriptivos</strong>. &ldquo;Las grillas usan paginación del lado del servidor&rdquo; es una descripción que se desactualiza. &ldquo;Toda grilla nueva debe usar paginación del lado del servidor; si necesitás cliente, justificalo en el log de decisiones&rdquo; es una instrucción que se sostiene.</p>
+<h2 id="lo-que-no-funcionó">Lo que no funcionó</h2>
+<p>Para que esto sirva de algo, las partes que salieron mal:</p>
+<p><strong><code>operations/</code> quedó vacía casi todo el proyecto.</strong> No por descuido conceptual sino porque la fase de construcción consume toda la atención. Cuando llegó el momento de desplegar, la información de infraestructura terminó en otro lado — un directorio de CI/CD separado, con su propio documento de arquitectura. En retrospectiva estaba bien que viviera ahí; la carpeta <code>operations/</code> era una casilla que la estructura pedía llenar y el proyecto no necesitaba.</p>
+<p><strong>Los primeros bolts fueron demasiado ambiciosos.</strong> Ver arriba.</p>
+<p><strong>Sobre-documenté al principio.</strong> Los <code>requirements.md</code> iniciales tenían un nivel de detalle que nunca se usó. Lo que el agente realmente consultaba una y otra vez era <code>state.json</code> y el bolt en curso. Lo demás se leyó dos veces en cuatro meses.</p>
+<h2 id="si-querés-probarlo">Si querés probarlo</h2>
+<p>No hace falta adoptar la estructura entera. Si tuviera que quedarme con una sola cosa, es el <strong>log de decisiones en un archivo estructurado, actualizado en el mismo commit que el cambio</strong>. Es media hora de setup y resuelve el 80% del problema de &ldquo;el agente propone algo que ya descartamos&rdquo;.</p>
+<p>Lo segundo sería los criterios de aceptación explícitos por unidad de trabajo. Convierte &ldquo;revisá si esto está bien&rdquo; en algo verificable, que es la diferencia entre un agente que ayuda y uno al que hay que auditarle todo.</p>
+<p>El resto — las fases, las skills por dominio — es andamiaje útil pero secundario. Empezá por el archivo de decisiones.</p>
+
+          </article>
+        </div>
+      </div>
+      <div class="col-sm-12 col-md-12 col-lg-3">
+        <div id="stickySideBar" class="sticky-sidebar">
+          
+          <aside class="toc">
+              <h5>
+                Table Of Contents
+              </h5>
+              <div class="toc-content">
+                <nav id="TableOfContents">
+  <ul>
+    <li><a href="#tres-fases-tres-carpetas">Tres fases, tres carpetas</a></li>
+    <li><a href="#bolts-no-sprints">Bolts, no sprints</a></li>
+    <li><a href="#el-log-de-decisiones-la-pieza-que-más-rindió">El log de decisiones: la pieza que más rindió</a></li>
+    <li><a href="#skills-por-dominio">Skills por dominio</a></li>
+    <li><a href="#lo-que-no-funcionó">Lo que no funcionó</a></li>
+    <li><a href="#si-querés-probarlo">Si querés probarlo</a></li>
+  </ul>
+</nav>
+              </div>
+          </aside>
+          
+
+          
+          <aside class="tags">
+            <h5>Tags</h5>
+            <ul class="tags-ul list-unstyled list-inline">
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/ia"
+                target="_blank"
+              >IA</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/agentes"
+                target="_blank"
+              >Agentes</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/arquitectura"
+                target="_blank"
+              >Arquitectura</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/metodolog%C3%ADa"
+                target="_blank"
+              >Metodología</a></li>
+              
+            </ul>
+          </aside>
+          
+
+          
+          <aside class="social">
+            <h5>Social</h5>
+            <div class="social-content">
+              <ul class="list-inline">
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2fciclo-de-vida-desarrollo-con-agentes%2f">
+                    <i class="fab fa-linkedin"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://twitter.com/share?text=C%c3%b3mo%20estructur%c3%a9%20un%20proyecto%20real%20para%20que%20lo%20construya%20un%20agente&url=https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2fciclo-de-vida-desarrollo-con-agentes%2f">
+                    <i class="fab fa-twitter"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://api.whatsapp.com/send?text=C%c3%b3mo%20estructur%c3%a9%20un%20proyecto%20real%20para%20que%20lo%20construya%20un%20agente: https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2fciclo-de-vida-desarrollo-con-agentes%2f">
+                    <i class="fab fa-whatsapp"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href='mailto:?subject=C%c3%b3mo%20estructur%c3%a9%20un%20proyecto%20real%20para%20que%20lo%20construya%20un%20agente&amp;body=Check%20out%20this%20site https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2fciclo-de-vida-desarrollo-con-agentes%2f'>
+                    <i class="fa fa-envelope"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+          
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12 col-md-12 col-lg-9 p-4">
+        
+      </div>
+    </div>
+  </div>
+  <button class="p-2 px-3" onclick="topFunction()" id="topScroll">
+    <i class="fas fa-angle-up"></i>
+  </button>
+</section>
+
+
+<div class="progress">
+  <div id="scroll-progress-bar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+<Script src="/js/scrollProgressBar.js"></script>
+
+
+<script>
+  var topScroll = document.getElementById("topScroll");
+  window.onscroll = function() {scrollFunction()};
+
+  function scrollFunction() {
+    if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+      topScroll.style.display = "block";
+    } else {
+      topScroll.style.display = "none";
+    }
+  }
+
+  function topFunction() {
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+  }
+
+  
+  let stickySideBarElem = document.getElementById("stickySideBar");
+  let stickyNavBar =  true ;
+  if(stickyNavBar) {
+    let headerElem = document.getElementById("profileHeader");
+    let headerHeight = headerElem.offsetHeight + 15;
+    stickySideBarElem.style.top = headerHeight + "px";
+  } else {
+    stickySideBarElem.style.top = "50px";
+  }
+</script>
+
+
+<script src="/js/readingTime.js"></script>
+
+
+
+  </div><footer>
+    
+ 
+ 
+<div class="container py-3" id="recent-posts">
+    
+    
+    <div class="h3 text-center text-secondary py-3">
+        Recent Posts
+    </div>
+    <div class="row justify-content-center">
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="Acceso cross-account limitado a EKS con IAM Identity Center">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="Acceso cross-account limitado a EKS con IAM Identity Center">Acceso cross-account …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>El pedido parece simple: alguien de otro equipo necesita entrar a un cluster EKS para ver logs y meterse en un pod a diagnosticar. No tiene que poder tocar nada. Y está en otra cuenta de AWS.
+Suena a diez minutos de trabajo. No lo es, por dos razones que no son obvias hasta que chocás con ellas:
+Las …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/mcp-servers-en-operaciones/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="MCP no es para chatbots: cinco servidores sobre infraestructura real">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/mcp-servers-en-operaciones/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="MCP no es para chatbots: cinco servidores sobre infraestructura real">MCP no es para chatbots: …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>Casi todo lo que se escribe sobre MCP (Model Context Protocol) asume que el objetivo final es un asistente conversacional. En mi caso no fue así ni una sola vez.
+Los servidores MCP que construí en el último año fueron sobre sistemas que ya existían y que nadie iba a reemplazar: un wiki corporativo, …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/mcp-servers-en-operaciones/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="Cómo estructuré un proyecto real para que lo construya un agente">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="Cómo estructuré un proyecto real para que lo construya un agente">Cómo estructuré un …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>Trabajar con un agente de IA en un proyecto de un día es fácil. Trabajar con uno durante cuatro meses, sobre una aplicación con backend, frontend, base de datos e integraciones externas, es otra cosa completamente distinta.
+El problema no es la capacidad del modelo. Es que cada sesión arranca de …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<div class="text-center pt-2">
+    
+    <span class="px-1">
+        <a href="https://github.com/GomezJoaquin" aria-label="github">
+            <svg xmlns="http://www.w3.org/2000/svg" width="2.7em" height="2.7em" viewBox="0 0 1792 1792">
+                <path id="footer-socialNetworks-github-svg-path"
+                    d="M522 1352q-8 9-20-3-13-11-4-19 8-9 20 3 12 11 4 19zm-42-61q9 12 0 19-8 6-17-7t0-18q9-7 17 6zm-61-60q-5 7-13 2-10-5-7-12 3-5 13-2 10 5 7 12zm31 34q-6 7-16-3-9-11-2-16 6-6 16 3 9 11 2 16zm129 112q-4 12-19 6-17-4-13-15t19-7q16 5 13 16zm63 5q0 11-16 11-17 2-17-11 0-11 16-11 17-2 17 11zm58-10q2 10-14 14t-18-8 14-15q16-2 18 9zm964-956v960q0 119-84.5 203.5t-203.5 84.5h-224q-16 0-24.5-1t-19.5-5-16-14.5-5-27.5v-239q0-97-52-142 57-6 102.5-18t94-39 81-66.5 53-105 20.5-150.5q0-121-79-206 37-91-8-204-28-9-81 11t-92 44l-38 24q-93-26-192-26t-192 26q-16-11-42.5-27t-83.5-38.5-86-13.5q-44 113-7 204-79 85-79 206 0 85 20.5 150t52.5 105 80.5 67 94 39 102.5 18q-40 36-49 103-21 10-45 15t-57 5-65.5-21.5-55.5-62.5q-19-32-48.5-52t-49.5-24l-20-3q-21 0-29 4.5t-5 11.5 9 14 13 12l7 5q22 10 43.5 38t31.5 51l10 23q13 38 44 61.5t67 30 69.5 7 55.5-3.5l23-4q0 38 .5 103t.5 68q0 22-11 33.5t-22 13-33 1.5h-224q-119 0-203.5-84.5t-84.5-203.5v-960q0-119 84.5-203.5t203.5-84.5h960q119 0 203.5 84.5t84.5 203.5z" />
+
+                <metadata>
+                    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                        xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+                        <rdf:Description about="https://iconscout.com/legal#licenses"
+                            dc:title="Github, Online, Project, Hosting, Square"
+                            dc:description="Github, Online, Project, Hosting, Square" dc:publisher="Iconscout"
+                            dc:date="2016-12-14" dc:format="image/svg+xml" dc:language="en">
+                            <dc:creator>
+                                <rdf:Bag>
+                                    <rdf:li>Font Awesome</rdf:li>
+                                </rdf:Bag>
+                            </dc:creator>
+                        </rdf:Description>
+                    </rdf:RDF>
+                </metadata>
+            </svg>
+        </a>
+    </span>
+    
+
+    
+    <span class="px-1">
+        <a href="https://www.linkedin.com/in/joaquingomezalonso/" aria-label="linkedin">
+            <svg xmlns="http://www.w3.org/2000/svg" width='2.4em' height='2.4em' fill="#fff" aria-label="LinkedIn"
+                viewBox="0 0 512 512">
+                <rect width="512" height="512" fill="#0077b5" rx="15%" />
+                <circle cx="142" cy="138" r="37" />
+                <path stroke="#fff" stroke-width="66" d="M244 194v198M142 194v198" />
+                <path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" />
+            </svg>
+        </a>
+    </span>
+    
+
+    
+
+    
+
+    
+</div><div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-4 text-center">
+            
+            &copy; 2026  All rights reserved
+            <div class="text-secondary">
+                Made with
+                <span class="text-danger">
+                    &#10084;
+                </span>
+                and
+                <a href="https://github.com/gurusabarish/hugo-profile" target="_blank"
+                    title="Designed and developed by gurusabarish">
+                    Hugo Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</footer><script src="/bootstrap-5/js/bootstrap.bundle.min.js"></script>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+</script>
+
+
+    <script src="/js/search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+  <section id="search-content" class="py-2">
+    <div class="container" id="search-results"></div>
+  </section>
+</body>
+
+</html>

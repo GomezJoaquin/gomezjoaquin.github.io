@@ -2,51 +2,96 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://localhost:1313/blogs/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/acceso-cross-account-eks-iam-identity-center/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/aws/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/blogs/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/eks/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/iam/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/kubernetes/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/seguridad/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/</loc>
+    <lastmod>2026-08-16T11:15:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/devops/</loc>
+    <lastmod>2026-08-16T11:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/ia/</loc>
+    <lastmod>2026-08-16T11:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/integraciones/</loc>
+    <lastmod>2026-08-16T11:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/mcp/</loc>
+    <lastmod>2026-08-16T11:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/blogs/mcp-servers-en-operaciones/</loc>
+    <lastmod>2026-08-16T11:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/agentes/</loc>
+    <lastmod>2026-08-16T10:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/arquitectura/</loc>
+    <lastmod>2026-08-16T10:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/blogs/ciclo-de-vida-desarrollo-con-agentes/</loc>
+    <lastmod>2026-08-16T10:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/metodolog%C3%ADa/</loc>
+    <lastmod>2026-08-16T10:00:00-03:00</lastmod>
+  </url><url>
+    <loc>https://GomezJoaquin.github.io/tags/example/</loc>
     <lastmod>2022-12-09T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/example/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/markdown-syntax/</loc>
     <lastmod>2022-12-09T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/mathjax/</loc>
     <lastmod>2022-12-09T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/markdown-syntax/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/math/</loc>
     <lastmod>2022-12-09T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/mathjax/</loc>
-    <lastmod>2022-12-09T19:53:33+05:30</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/blogs/math/</loc>
-    <lastmod>2022-12-09T19:53:33+05:30</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/tags/</loc>
-    <lastmod>2022-12-09T19:53:33+05:30</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/blogs/markdown-syntax/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/markdown-syntax/</loc>
     <lastmod>2021-04-03T23:29:21+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/sample/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/sample/</loc>
     <lastmod>2021-04-03T23:29:21+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/emoji-support/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/emoji-support/</loc>
     <lastmod>2021-04-03T22:53:58+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/blogs/emoji-support/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/emoji-support/</loc>
     <lastmod>2021-04-03T22:53:58+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/placeholder-text/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/placeholder-text/</loc>
     <lastmod>2021-04-03T22:41:10+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/blogs/placeholder-text/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/placeholder-text/</loc>
     <lastmod>2021-04-03T22:41:10+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/tags/rich-content/</loc>
+    <loc>https://GomezJoaquin.github.io/tags/rich-content/</loc>
     <lastmod>2021-04-03T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/blogs/rich-content/</loc>
+    <loc>https://GomezJoaquin.github.io/blogs/rich-content/</loc>
     <lastmod>2021-04-03T19:53:33+05:30</lastmod>
   </url><url>
-    <loc>http://localhost:1313/categories/</loc>
+    <loc>https://GomezJoaquin.github.io/categories/</loc>
   </url>
 </urlset>

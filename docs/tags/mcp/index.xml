@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>MCP on Joaquín Gómez</title>
+    <link>https://GomezJoaquin.github.io/tags/mcp/</link>
+    <description>Recent content in MCP on Joaquín Gómez</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 16 Aug 2026 11:00:00 -0300</lastBuildDate>
+    <atom:link href="https://GomezJoaquin.github.io/tags/mcp/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>MCP no es para chatbots: cinco servidores sobre infraestructura real</title>
+      <link>https://GomezJoaquin.github.io/blogs/mcp-servers-en-operaciones/</link>
+      <pubDate>Sun, 16 Aug 2026 11:00:00 -0300</pubDate>
+      <guid>https://GomezJoaquin.github.io/blogs/mcp-servers-en-operaciones/</guid>
+      <description>Casi todo lo que se escribe sobre MCP (Model Context Protocol) asume que el objetivo final es un asistente conversacional. En mi caso no fue así ni una sola vez.&#xA;Los servidores MCP que construí en el último año fueron sobre sistemas que ya existían y que nadie iba a reemplazar: un wiki corporativo, una plataforma de monitoreo, un sistema de tickets, servidores de aplicaciones Windows y una base de datos de negocio.</description>
+    </item>
+  </channel>
+</rss>

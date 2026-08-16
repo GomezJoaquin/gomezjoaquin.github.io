@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kubernetes on Joaquín Gómez</title>
+    <link>https://GomezJoaquin.github.io/tags/kubernetes/</link>
+    <description>Recent content in Kubernetes on Joaquín Gómez</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 16 Aug 2026 11:15:00 -0300</lastBuildDate>
+    <atom:link href="https://GomezJoaquin.github.io/tags/kubernetes/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Acceso cross-account limitado a EKS con IAM Identity Center</title>
+      <link>https://GomezJoaquin.github.io/blogs/acceso-cross-account-eks-iam-identity-center/</link>
+      <pubDate>Sun, 16 Aug 2026 11:15:00 -0300</pubDate>
+      <guid>https://GomezJoaquin.github.io/blogs/acceso-cross-account-eks-iam-identity-center/</guid>
+      <description>El pedido parece simple: alguien de otro equipo necesita entrar a un cluster EKS para ver logs y meterse en un pod a diagnosticar. No tiene que poder tocar nada. Y está en otra cuenta de AWS.&#xA;Suena a diez minutos de trabajo. No lo es, por dos razones que no son obvias hasta que chocás con ellas:&#xA;Las EKS Access Policies predefinidas de AWS no incluyen la combinación que necesitás.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html>
+
+<head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width">
+<link rel="icon" href=/fav.png type="image/gif">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+>
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+      media="print" onload="this.media='all'" />
+<noscript>
+  <link
+          href="https://fonts.googleapis.com/css2?family=Alata&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+          rel="stylesheet">
+</noscript>
+
+
+<link rel="stylesheet" href="/css/font.css" media="all">
+
+
+
+  
+
+
+<meta property="og:url" content="https://GomezJoaquin.github.io/blogs/acceso-cross-account-eks-iam-identity-center/">
+  <meta property="og:site_name" content="Joaquín Gómez">
+  <meta property="og:title" content="Acceso cross-account limitado a EKS con IAM Identity Center">
+  <meta property="og:description" content="Cómo darle a un usuario de otra cuenta AWS acceso de solo lectura y exec sobre un único namespace de EKS, autenticado por SSO y sin credenciales estáticas.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="blogs">
+    <meta property="article:published_time" content="2026-08-16T11:15:00-03:00">
+    <meta property="article:modified_time" content="2026-08-16T11:15:00-03:00">
+    <meta property="article:tag" content="AWS">
+    <meta property="article:tag" content="EKS">
+    <meta property="article:tag" content="Kubernetes">
+    <meta property="article:tag" content="IAM">
+    <meta property="article:tag" content="Seguridad">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Acceso cross-account limitado a EKS con IAM Identity Center">
+  <meta name="twitter:description" content="Cómo darle a un usuario de otra cuenta AWS acceso de solo lectura y exec sobre un único namespace de EKS, autenticado por SSO y sin credenciales estáticas.">
+
+
+<link rel="stylesheet" href="/bootstrap-5/css/bootstrap.min.css" media="all"><link rel="stylesheet" href="/css/header.css" media="all">
+<link rel="stylesheet" href="/css/footer.css" media="all">
+
+
+<link rel="stylesheet" href="/css/theme.css" media="all">
+
+<style>
+    :root {
+        --text-color: #343a40;
+        --text-secondary-color: #6c757d;
+        --text-link-color: #007bff;
+        --background-color: #eaedf0;
+        --secondary-background-color: #64ffda1a;
+        --primary-color: #007bff;
+        --secondary-color: #f8f9fa;
+
+         
+        --text-color-dark: #e4e6eb;
+        --text-secondary-color-dark: #b0b3b8;
+        --text-link-color-dark: #ffffff;
+        --background-color-dark: #18191a;
+        --secondary-background-color-dark: #212529;
+        --primary-color-dark: #ffffff;
+        --secondary-color-dark: #212529;
+    }
+    body {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    html {
+        background-color: var(--background-color) !important;
+    }
+
+    body::-webkit-scrollbar {
+        height: 0px;
+        width: 8px;
+        background-color: var(--background-color);
+    }
+
+    ::-webkit-scrollbar-track {
+        border-radius: 1rem;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border-radius: 1rem;
+        background: #b0b0b0;
+        outline: 1px solid var(--background-color);
+    }
+
+    #search-content::-webkit-scrollbar {
+        width: .5em;
+        height: .1em;
+        background-color: var(--background-color);
+    }
+</style>
+
+
+
+<meta name="description" content="Cómo darle a un usuario de otra cuenta AWS acceso de solo lectura y exec sobre un único namespace de EKS, autenticado por SSO y sin credenciales estáticas.">
+<link rel="stylesheet" href="/css/single.css">
+
+
+<script defer src="/fontawesome-6/all-6.4.2.js"></script>
+
+
+  
+  
+
+  <title>
+Acceso cross-account limitado a EKS con IAM Identity Center | Joaquín Gómez
+
+  </title>
+</head>
+
+<body class="light">
+  
+  
+<script>
+    let localStorageValue = localStorage.getItem("pref-theme");
+    let mediaQuery = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    switch (localStorageValue) {
+        case "dark":
+            document.body.classList.add('dark');
+            break;
+        case "light":
+            document.body.classList.remove('dark');
+            break;
+        default:
+            if (mediaQuery) {
+                document.body.classList.add('dark');
+            }
+            break;
+    }
+</script>
+
+
+
+
+<script>
+    var prevScrollPos = window.pageYOffset;
+    window.addEventListener("scroll", function showHeaderOnScroll() {
+        let profileHeaderElem = document.getElementById("profileHeader");
+        let currentScrollPos = window.pageYOffset;
+        let resetHeaderStyle = false;
+        let showNavBarOnScrollUp =  true ;
+        let showNavBar = showNavBarOnScrollUp ? prevScrollPos > currentScrollPos : currentScrollPos > 0;
+        if (showNavBar) {
+            profileHeaderElem.classList.add("showHeaderOnTop");
+        } else {
+            resetHeaderStyle = true;
+        }
+        if(currentScrollPos === 0) {
+            resetHeaderStyle = true;
+        }
+        if(resetHeaderStyle) {
+            profileHeaderElem.classList.remove("showHeaderOnTop");
+        }
+        prevScrollPos = currentScrollPos;
+    });
+</script>
+
+
+
+<header id="profileHeader">
+    <nav class="pt-3 navbar navbar-expand-lg animate">
+        <div class="container-fluid mx-xs-2 mx-sm-5 mx-md-5 mx-lg-5">
+            
+            <a class="navbar-brand primary-font text-wrap" href="/">
+                
+                Joaquín Gómez
+                
+            </a>
+
+            
+                <div>
+                    <input id="search" autocomplete="off" class="form-control mr-sm-2 d-none d-md-block" placeholder='Ctrl &#43; k to Search...'
+                        aria-label="Search" oninput="searchOnChange(event)">
+                </div>
+            
+
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <svg aria-hidden="true" height="24" viewBox="0 0 16 16" version="1.1" width="24" data-view-component="true">
+                    <path fill-rule="evenodd" d="M1 2.75A.75.75 0 011.75 2h12.5a.75.75 0 110 1.5H1.75A.75.75 0 011 2.75zm0 5A.75.75 0 011.75 7h12.5a.75.75 0 110 1.5H1.75A.75.75 0 011 7.75zM1.75 12a.75.75 0 100 1.5h12.5a.75.75 0 100-1.5H1.75z"></path>
+                </svg>
+            </button>
+
+            
+            <div class="collapse navbar-collapse text-wrap primary-font" id="navbarContent">
+                <ul class="navbar-nav ms-auto text-center">
+                    
+                        <li class="nav-item navbar-text d-block d-md-none">
+                            <div class="nav-link">
+                                <input id="search" autocomplete="off" class="form-control mr-sm-2" placeholder='Ctrl &#43; k to Search...' aria-label="Search" oninput="searchOnChange(event)">
+                            </div>
+                        </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#about" aria-label="about">
+                            About Me
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#experience"
+                            aria-label="experience">
+                            Experience
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#education"
+                            aria-label="education">
+                            Education
+                        </a>
+                    </li>
+                    
+
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#achievements"
+                            aria-label="achievements">
+                            Achievements
+                        </a>
+                    </li>
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/#contact"
+                            aria-label="contact">
+                            Contact
+                        </a>
+                    </li>
+                    
+
+                    
+
+                    
+                    
+                    
+                    
+                    <li class="nav-item navbar-text">
+                        <a class="nav-link" href="/blogs" title="Blog posts">
+                            
+                            Blog
+                        </a>
+                    </li>
+                    
+                    
+
+                    
+                    <li class="nav-item navbar-text">
+                        
+                        <div class="text-center">
+                            <button id="theme-toggle">
+                                <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </li>
+                    
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+</header>
+<div id="content">
+<section id="single">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-sm-12 col-md-12 col-lg-9">
+        <div class="pr-lg-4">
+          <div class="title mb-5">
+            <h1 class="text-center mb-4">Acceso cross-account limitado a EKS con IAM Identity Center</h1>
+            <div class="text-center">
+              
+                Joaquín Gómez
+                <small>|</small>
+              
+              Aug 16, 2026
+
+              
+              <span id="readingTime">
+                min read
+              </span>
+              
+            </div>
+          </div>
+          
+          <div class="featured-image">
+            <img class="img-fluid mx-auto d-block" src="/images/post.jpg" alt="Acceso cross-account limitado a EKS con IAM Identity Center">
+          </div>
+          
+          <article class="page-content  p-2">
+          <p>El pedido parece simple: alguien de otro equipo necesita entrar a un cluster EKS para ver logs y meterse en un pod a diagnosticar. No tiene que poder tocar nada. Y está en otra cuenta de AWS.</p>
+<p>Suena a diez minutos de trabajo. No lo es, por dos razones que no son obvias hasta que chocás con ellas:</p>
+<ol>
+<li><strong>Las EKS Access Policies predefinidas de AWS no incluyen la combinación que necesitás.</strong> Hay una de solo lectura (<code>AmazonEKSViewPolicy</code>) y hay varias de administración, pero <em>&ldquo;leer + hacer exec, sin poder escribir&rdquo;</em> no existe como policy lista para usar. Y <code>exec</code> es justamente lo que la persona necesita para diagnosticar.</li>
+<li><strong>Cuando el usuario viene por IAM Identity Center, el role que hay que autorizar todavía no existe</strong> cuando empezás a configurar. SSO lo crea recién al asignar el permission set, con un nombre que incluye un identificador aleatorio.</li>
+</ol>
+<p>Esta guía resuelve las dos cosas. El resultado: un usuario que se loguea por SSO, obtiene credenciales temporales, puede leer y hacer <code>exec</code> en un solo namespace, y no puede borrar, escalar, reiniciar ni ver secretos en ningún lado.</p>
+<h2 id="la-arquitectura">La arquitectura</h2>
+<p>Son cuatro piezas encadenadas, y ayuda tenerlas claras antes de empezar porque el orden importa:</p>
+<pre tabindex="0"><code>Usuario
+  │
+  ▼  aws sso login
+IAM Identity Center  (cuenta de management)
+  Permission Set: EKSMiAppLimitedAccess
+  │
+  ▼  AssumeRole
+AWSReservedSSO_EKSMiAppLimitedAccess_&lt;id&gt;   (cuenta del EKS)
+  │
+  ▼
+EKS Access Entry
+  kubernetes-groups: [&#34;miapp-limited-access&#34;]
+  │
+  ▼
+Kubernetes RBAC
+  Role en namespace mi-app: get, list, watch + exec + logs
+</code></pre><p>La idea clave: <strong>AWS autentica, Kubernetes autoriza</strong>. El Access Entry no otorga permisos — solo traduce &ldquo;este role de IAM&rdquo; a &ldquo;este grupo de Kubernetes&rdquo;. Los permisos reales los define el RBAC, que es donde tenés control fino.</p>
+<p>En los ejemplos uso estos valores de referencia:</p>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuenta de management (Organizations)</td>
+<td><code>111111111111</code></td>
+</tr>
+<tr>
+<td>Cuenta con el cluster EKS</td>
+<td><code>222222222222</code></td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td><code>mi-cluster</code></td>
+</tr>
+<tr>
+<td>Región</td>
+<td><code>ca-central-1</code></td>
+</tr>
+<tr>
+<td>Namespace destino</td>
+<td><code>mi-app</code></td>
+</tr>
+<tr>
+<td>Profile admin sobre la cuenta EKS</td>
+<td><code>admin-eks</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="paso-0--verificar-el-authentication-mode">Paso 0 — Verificar el authentication mode</h2>
+<p>Los Access Entries solo funcionan si el cluster está en modo <code>API</code> o <code>API_AND_CONFIG_MAP</code>. Si está en <code>CONFIG_MAP</code> (el modo viejo, con <code>aws-auth</code>), hay que migrar primero.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws eks describe-cluster --name mi-cluster --region ca-central-1 --query <span style="color:#e6db74">&#34;cluster.accessConfig.authenticationMode&#34;</span> --output text --profile admin-eks
+</span></span></code></pre></div><p>Si devuelve <code>CONFIG_MAP</code>, migrá a <code>API_AND_CONFIG_MAP</code> antes de seguir. Ese modo es aditivo: mantiene el <code>aws-auth</code> existente funcionando y habilita los Access Entries en paralelo, así que la migración es segura.</p>
+<h2 id="paso-1--el-iam-role-puente-en-la-cuenta-del-eks">Paso 1 — El IAM Role puente en la cuenta del EKS</h2>
+<p>Este role existe por una razón muy acotada: <code>aws eks update-kubeconfig</code> necesita poder describir el cluster. Nada más.</p>
+<p>Crealo desde la consola en la cuenta del EKS (<code>222222222222</code>), con <strong>Trusted entity type: AWS account → Another AWS account</strong>, e ingresá la cuenta de management (<code>111111111111</code>). Sin External ID, sin MFA, y <strong>sin ninguna managed policy</strong> en el paso de permisos.</p>
+<p>Nombre: <code>eks-miapp-limited-access</code>.</p>
+<p>Después adjuntale la única policy que necesita:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws iam put-role-policy <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --role-name eks-miapp-limited-access <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --policy-name EKSDescribeOnly <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --policy-document <span style="color:#e6db74">&#39;{
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;Version&#34;: &#34;2012-10-17&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;Statement&#34;: [
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">      {
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        &#34;Effect&#34;: &#34;Allow&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        &#34;Action&#34;: [&#34;eks:DescribeCluster&#34;, &#34;eks:ListClusters&#34;],
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        &#34;Resource&#34;: &#34;arn:aws:eks:ca-central-1:222222222222:cluster/mi-cluster&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">      }
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    ]
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  }&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --profile admin-eks
+</span></span></code></pre></div><p>Fijate que el <code>Resource</code> apunta a un cluster específico. <code>eks:ListClusters</code> no soporta restricción por recurso en todos los casos, pero <code>DescribeCluster</code> sí, y acotarlo cuesta nada.</p>
+<h2 id="paso-2--el-permission-set-en-iam-identity-center">Paso 2 — El Permission Set en IAM Identity Center</h2>
+<p>En la cuenta de management, <strong>IAM Identity Center → Permission sets → Create permission set → Custom permission set</strong>. En la pestaña <em>Inline policy</em>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;Version&#34;</span>: <span style="color:#e6db74">&#34;2012-10-17&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;Statement&#34;</span>: [
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Effect&#34;</span>: <span style="color:#e6db74">&#34;Allow&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Action&#34;</span>: <span style="color:#e6db74">&#34;sts:AssumeRole&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Resource&#34;</span>: <span style="color:#e6db74">&#34;arn:aws:iam::222222222222:role/eks-miapp-limited-access&#34;</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Nombre: <code>EKSMiAppLimitedAccess</code>. <strong>Session duration: 1 hora</strong> — para acceso de diagnóstico es más que suficiente, y una sesión corta es una de las pocas mitigaciones gratis que existen.</p>
+<h2 id="paso-3--asignar-el-permission-set-y-recién-ahí-aparece-el-role">Paso 3 — Asignar el Permission Set (y recién ahí aparece el role)</h2>
+<p>Este es el paso que rompe el orden mental de casi todos.</p>
+<p>En <strong>IAM Identity Center → AWS accounts</strong>, seleccioná la cuenta <code>222222222222</code>, <em>Assign users or groups</em>, elegí al usuario y el permission set <code>EKSMiAppLimitedAccess</code>.</p>
+<p>Recién <strong>después de esta asignación</strong> SSO provisiona un role en la cuenta destino, con un nombre de la forma:</p>
+<pre tabindex="0"><code>AWSReservedSSO_EKSMiAppLimitedAccess_&lt;id-aleatorio&gt;
+</code></pre><p>Ese <code>&lt;id-aleatorio&gt;</code> no lo elegís vos y no lo podés predecir. Por eso el Access Entry no se puede crear antes: el principal todavía no existe.</p>
+<p>Esperá uno o dos minutos y buscá el ARN:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws iam list-roles <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --path-prefix <span style="color:#e6db74">&#34;/aws-reserved/sso.amazonaws.com/&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --query <span style="color:#e6db74">&#34;Roles[?contains(RoleName, &#39;EKSMiAppLimitedAccess&#39;)].Arn&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --output text <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --profile admin-eks
+</span></span></code></pre></div><p>Vas a obtener algo así:</p>
+<pre tabindex="0"><code>arn:aws:iam::222222222222:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_EKSMiAppLimitedAccess_a1b2c3d4e5f6
+</code></pre><blockquote>
+<p><strong>Ojo con este ARN.</strong> El path es <code>/aws-reserved/sso.amazonaws.com/</code> — con guión en <code>aws-reserved</code>. Es largo y se corta feo al copiarlo desde documentación o desde una terminal angosta; si el guión se pierde en el copy-paste, el <code>create-access-entry</code> falla con un error de principal inválido que no dice nada útil. Copialo siempre desde la salida del comando, nunca a mano.</p>
+</blockquote>
+<h2 id="paso-4--los-access-entries">Paso 4 — Los Access Entries</h2>
+<p>Van dos, y esto también sorprende: uno para el role puente y otro para el role de SSO. Ambos apuntan al <strong>mismo grupo de Kubernetes</strong>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># Role puente</span>
+</span></span><span style="display:flex;"><span>aws eks create-access-entry <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --cluster-name mi-cluster <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --principal-arn arn:aws:iam::222222222222:role/eks-miapp-limited-access <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --type STANDARD <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --kubernetes-groups <span style="color:#e6db74">&#39;[&#34;miapp-limited-access&#34;]&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --region ca-central-1 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --profile admin-eks
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Role de SSO (usar el ARN exacto del paso anterior)</span>
+</span></span><span style="display:flex;"><span>aws eks create-access-entry <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --cluster-name mi-cluster <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --principal-arn arn:aws:iam::222222222222:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_EKSMiAppLimitedAccess_a1b2c3d4e5f6 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --type STANDARD <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --kubernetes-groups <span style="color:#e6db74">&#39;[&#34;miapp-limited-access&#34;]&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --region ca-central-1 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --profile admin-eks
+</span></span></code></pre></div><p>Verificá que los dos aparezcan:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws eks list-access-entries --cluster-name mi-cluster --region ca-central-1 --profile admin-eks
+</span></span></code></pre></div><p>Notá que <strong>no estamos asociando ninguna Access Policy</strong> a estas entries. Es deliberado: los permisos vienen del RBAC del próximo paso. Una entry sin policy asociada no otorga nada por sí misma, solo mapea identidad a grupo.</p>
+<h2 id="paso-5--el-rbac-que-es-donde-está-el-valor">Paso 5 — El RBAC, que es donde está el valor</h2>
+<p>Acá se resuelve el problema original. <code>pods/exec</code> es un subrecurso aparte de <code>pods</code>, con su propio verbo (<code>create</code>), lo que permite exactamente lo que ninguna policy predefinida ofrece: <strong>mirar sin tocar, pero poder entrar al contenedor</strong>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#75715e"># rbac-limited-access.yaml</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">rbac.authorization.k8s.io/v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Role</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">mi-app</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">miapp-limited-access</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">rules</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Pods: ver</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;pods&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;get&#34;</span>, <span style="color:#e6db74">&#34;list&#34;</span>, <span style="color:#e6db74">&#34;watch&#34;</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Pods: exec — el subrecurso que hace posible todo esto</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;pods/exec&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;create&#34;</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Logs</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;pods/log&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;get&#34;</span>, <span style="color:#e6db74">&#34;list&#34;</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Services, ConfigMaps, Events — solo ver</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;services&#34;</span>, <span style="color:#e6db74">&#34;configmaps&#34;</span>, <span style="color:#e6db74">&#34;events&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;get&#34;</span>, <span style="color:#e6db74">&#34;list&#34;</span>, <span style="color:#e6db74">&#34;watch&#34;</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Deployments y ReplicaSets — solo ver</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;apps&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;deployments&#34;</span>, <span style="color:#e6db74">&#34;replicasets&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;get&#34;</span>, <span style="color:#e6db74">&#34;list&#34;</span>, <span style="color:#e6db74">&#34;watch&#34;</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Ingress — solo ver</span>
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">apiGroups</span>: [<span style="color:#e6db74">&#34;networking.k8s.io&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">resources</span>: [<span style="color:#e6db74">&#34;ingresses&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">verbs</span>: [<span style="color:#e6db74">&#34;get&#34;</span>, <span style="color:#e6db74">&#34;list&#34;</span>, <span style="color:#e6db74">&#34;watch&#34;</span>]
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">rbac.authorization.k8s.io/v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">RoleBinding</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">mi-app</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">miapp-limited-access-binding</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">subjects</span>:
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Group</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">name</span>: <span style="color:#ae81ff">miapp-limited-access</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">apiGroup</span>: <span style="color:#ae81ff">rbac.authorization.k8s.io</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">roleRef</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Role</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">miapp-limited-access</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">apiGroup</span>: <span style="color:#ae81ff">rbac.authorization.k8s.io</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>kubectl apply -f rbac-limited-access.yaml
+</span></span></code></pre></div><p>Dos decisiones que vale la pena señalar:</p>
+<p><strong>Es un <code>Role</code>, no un <code>ClusterRole</code>.</strong> Atado a un namespace. El usuario no puede ni listar los namespaces que existen, mucho menos mirar dentro de ellos.</p>
+<p><strong><code>secrets</code> no está en la lista.</strong> Deliberadamente. Es el error más común al armar un rol de &ldquo;lectura&rdquo;: incluir <code>secrets</code> porque técnicamente es lectura. Un usuario que puede leer secrets puede leer las credenciales de la base de datos.</p>
+<p>Y una advertencia honesta: <strong><code>exec</code> es un permiso poderoso</strong>. Entrar a un contenedor es entrar al contenedor — se puede leer el filesystem, ver variables de entorno y consumir credenciales que la aplicación tenga montadas. Este RBAC te protege del cluster, no del contenido de los pods a los que das acceso. Si eso importa en tu caso, <code>exec</code> no es la herramienta y conviene ir por logs centralizados.</p>
+<h2 id="paso-6--del-lado-del-usuario">Paso 6 — Del lado del usuario</h2>
+<p>Esto es lo que le pasás a la persona. Necesita AWS CLI v2 y <code>kubectl</code>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws configure sso
+</span></span></code></pre></div><table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSO session name</td>
+<td><code>mi-org</code></td>
+</tr>
+<tr>
+<td>SSO start URL</td>
+<td><code>https://mi-org.awsapps.com/start</code></td>
+</tr>
+<tr>
+<td>SSO region</td>
+<td>la de tu Identity Center (ej. <code>us-east-1</code>)</td>
+</tr>
+<tr>
+<td>Account</td>
+<td><code>222222222222</code></td>
+</tr>
+<tr>
+<td>Role</td>
+<td><code>EKSMiAppLimitedAccess</code></td>
+</tr>
+<tr>
+<td>CLI default client Region</td>
+<td><code>ca-central-1</code></td>
+</tr>
+<tr>
+<td>CLI default output format</td>
+<td><code>json</code></td>
+</tr>
+<tr>
+<td>CLI profile name</td>
+<td><code>eks-miapp</code></td>
+</tr>
+</tbody>
+</table>
+<p>Después, autenticarse y generar el kubeconfig:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws sso login --profile eks-miapp
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>aws eks update-kubeconfig --name mi-cluster --region ca-central-1 --profile eks-miapp --alias eks-miapp
+</span></span></code></pre></div><p>El <code>update-kubeconfig</code> se corre una sola vez. El <code>sso login</code> hay que repetirlo cuando expire la sesión — con <code>Session duration</code> de 1 hora, una vez por jornada de trabajo típicamente.</p>
+<h2 id="verificar-que-quedó-bien-acotado">Verificar que quedó bien acotado</h2>
+<p>Un setup de permisos no está terminado hasta que probaste que lo que <em>no</em> debe funcionar, efectivamente falla.</p>
+<p>Funciona:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>kubectl get pods -n mi-app
+</span></span><span style="display:flex;"><span>kubectl logs -n mi-app deployment/mi-app-deployment --tail<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex;"><span>kubectl exec -it -n mi-app deployment/mi-app-deployment -- /bin/sh
+</span></span><span style="display:flex;"><span>kubectl get events -n mi-app --sort-by<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;.lastTimestamp&#39;</span>
+</span></span></code></pre></div><p>Falla, y así debe ser:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>kubectl delete pod &lt;nombre&gt; -n mi-app          <span style="color:#75715e"># pods &#34;xxx&#34; is forbidden</span>
+</span></span><span style="display:flex;"><span>kubectl scale deployment mi-app-deployment --replicas<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> -n mi-app
+</span></span><span style="display:flex;"><span>kubectl rollout restart deployment mi-app-deployment -n mi-app
+</span></span><span style="display:flex;"><span>kubectl get pods -n kube-system                <span style="color:#75715e"># pods is forbidden</span>
+</span></span><span style="display:flex;"><span>kubectl get secrets -n mi-app                  <span style="color:#75715e"># secrets is forbidden</span>
+</span></span></code></pre></div><p>Corré los cinco. Es el único momento en que vas a tener el entorno fresco para verificarlo.</p>
+<h2 id="agregar-y-quitar-gente">Agregar y quitar gente</h2>
+<p>Acá está el pago de haber armado todo esto en vez de repartir kubeconfigs.</p>
+<p><strong>Agregar un usuario</strong>: IAM Identity Center → la cuenta destino → <em>Assign users or groups</em> → elegir la persona → seleccionar <code>EKSMiAppLimitedAccess</code> → Submit. Sin roles nuevos, sin access entries nuevos, sin tocar el RBAC. El permission set ya está encadenado a todo lo demás.</p>
+<p><strong>Revocar</strong>: <em>Remove assignment</em>. El acceso se corta cuando expira la sesión activa — como máximo, la <code>Session duration</code> que configuraste. Otra razón para que sea corta.</p>
+<p>Si en vez de usuarios sueltos asignás un <strong>grupo</strong> de Identity Center, el alta y la baja se resuelven en tu directorio y ni siquiera hay que entrar a la consola de AWS. Es lo que haría si esto va a durar.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>Unable to connect to the server</code></strong> — la sesión SSO expiró. <code>aws sso login --profile eks-miapp</code>.</p>
+<p><strong><code>error: You must be logged in to the server (Unauthorized)</code></strong> — el kubeconfig está usando otro contexto o profile. Verificá con <code>kubectl config use-context eks-miapp</code> y después <code>kubectl config view --minify</code>: en <code>user.exec.args</code> tiene que aparecer el profile correcto.</p>
+<p><strong><code>An error occurred (AccessDenied) when calling the AssumeRole operation</code></strong> — el usuario no tiene el permission set asignado, o la asignación todavía no se propagó.</p>
+<p><strong>El role de SSO no aparece en <code>list-roles</code></strong> — esperá uno o dos minutos después de asignar. El provisionamiento no es instantáneo. Si después de cinco minutos sigue sin aparecer, revisá que la asignación haya quedado efectivamente aplicada en la consola.</p>
+<p><strong><code>create-access-entry</code> rechaza el principal ARN</strong> — casi siempre es el path <code>/aws-reserved/sso.amazonaws.com/</code> mal copiado. Ver la advertencia del paso 3.</p>
+<h2 id="por-qué-vale-la-pena-el-rodeo">Por qué vale la pena el rodeo</h2>
+<p>Comparado con la alternativa fácil — crear un IAM user, generar access keys y mandarlas por chat — este setup da cuatro cosas:</p>
+<ul>
+<li><strong>Sin credenciales estáticas.</strong> Nada que rotar, nada que se filtre en un repo, nada que siga funcionando seis meses después de que la persona cambió de equipo.</li>
+<li><strong>Menor privilegio real</strong>, no aspiracional: un namespace, sin escritura, sin secrets.</li>
+<li><strong>Auditable.</strong> El <code>AssumeRole</code> queda en CloudTrail y cada <code>exec</code> en los audit logs de Kubernetes, con la identidad del role SSO.</li>
+<li><strong>Revocable en un click</strong>, con un techo temporal garantizado por la duración de sesión.</li>
+</ul>
+<p>El costo es una tarde de configuración, una sola vez. La persona número dos entra en treinta segundos.</p>
+
+          </article>
+        </div>
+      </div>
+      <div class="col-sm-12 col-md-12 col-lg-3">
+        <div id="stickySideBar" class="sticky-sidebar">
+          
+          <aside class="toc">
+              <h5>
+                Table Of Contents
+              </h5>
+              <div class="toc-content">
+                <nav id="TableOfContents">
+  <ul>
+    <li><a href="#la-arquitectura">La arquitectura</a></li>
+    <li><a href="#paso-0--verificar-el-authentication-mode">Paso 0 — Verificar el authentication mode</a></li>
+    <li><a href="#paso-1--el-iam-role-puente-en-la-cuenta-del-eks">Paso 1 — El IAM Role puente en la cuenta del EKS</a></li>
+    <li><a href="#paso-2--el-permission-set-en-iam-identity-center">Paso 2 — El Permission Set en IAM Identity Center</a></li>
+    <li><a href="#paso-3--asignar-el-permission-set-y-recién-ahí-aparece-el-role">Paso 3 — Asignar el Permission Set (y recién ahí aparece el role)</a></li>
+    <li><a href="#paso-4--los-access-entries">Paso 4 — Los Access Entries</a></li>
+    <li><a href="#paso-5--el-rbac-que-es-donde-está-el-valor">Paso 5 — El RBAC, que es donde está el valor</a></li>
+    <li><a href="#paso-6--del-lado-del-usuario">Paso 6 — Del lado del usuario</a></li>
+    <li><a href="#verificar-que-quedó-bien-acotado">Verificar que quedó bien acotado</a></li>
+    <li><a href="#agregar-y-quitar-gente">Agregar y quitar gente</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#por-qué-vale-la-pena-el-rodeo">Por qué vale la pena el rodeo</a></li>
+  </ul>
+</nav>
+              </div>
+          </aside>
+          
+
+          
+          <aside class="tags">
+            <h5>Tags</h5>
+            <ul class="tags-ul list-unstyled list-inline">
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/aws"
+                target="_blank"
+              >AWS</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/eks"
+                target="_blank"
+              >EKS</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/kubernetes"
+                target="_blank"
+              >Kubernetes</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/iam"
+                target="_blank"
+              >IAM</a></li>
+              
+              <li class="list-inline-item"><a href="https://GomezJoaquin.github.io/tags/seguridad"
+                target="_blank"
+              >Seguridad</a></li>
+              
+            </ul>
+          </aside>
+          
+
+          
+          <aside class="social">
+            <h5>Social</h5>
+            <div class="social-content">
+              <ul class="list-inline">
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2facceso-cross-account-eks-iam-identity-center%2f">
+                    <i class="fab fa-linkedin"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://twitter.com/share?text=Acceso%20cross-account%20limitado%20a%20EKS%20con%20IAM%20Identity%20Center&url=https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2facceso-cross-account-eks-iam-identity-center%2f">
+                    <i class="fab fa-twitter"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href="https://api.whatsapp.com/send?text=Acceso%20cross-account%20limitado%20a%20EKS%20con%20IAM%20Identity%20Center: https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2facceso-cross-account-eks-iam-identity-center%2f">
+                    <i class="fab fa-whatsapp"></i>
+                  </a>
+                </li>
+                <li class="list-inline-item text-center">
+                  <a target="_blank" href='mailto:?subject=Acceso%20cross-account%20limitado%20a%20EKS%20con%20IAM%20Identity%20Center&amp;body=Check%20out%20this%20site https%3a%2f%2fGomezJoaquin.github.io%2fblogs%2facceso-cross-account-eks-iam-identity-center%2f'>
+                    <i class="fa fa-envelope"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+          
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12 col-md-12 col-lg-9 p-4">
+        
+      </div>
+    </div>
+  </div>
+  <button class="p-2 px-3" onclick="topFunction()" id="topScroll">
+    <i class="fas fa-angle-up"></i>
+  </button>
+</section>
+
+
+<div class="progress">
+  <div id="scroll-progress-bar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+<Script src="/js/scrollProgressBar.js"></script>
+
+
+<script>
+  var topScroll = document.getElementById("topScroll");
+  window.onscroll = function() {scrollFunction()};
+
+  function scrollFunction() {
+    if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+      topScroll.style.display = "block";
+    } else {
+      topScroll.style.display = "none";
+    }
+  }
+
+  function topFunction() {
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+  }
+
+  
+  let stickySideBarElem = document.getElementById("stickySideBar");
+  let stickyNavBar =  true ;
+  if(stickyNavBar) {
+    let headerElem = document.getElementById("profileHeader");
+    let headerHeight = headerElem.offsetHeight + 15;
+    stickySideBarElem.style.top = headerHeight + "px";
+  } else {
+    stickySideBarElem.style.top = "50px";
+  }
+</script>
+
+
+<script src="/js/readingTime.js"></script>
+
+
+
+  </div><footer>
+    
+ 
+ 
+<div class="container py-3" id="recent-posts">
+    
+    
+    <div class="h3 text-center text-secondary py-3">
+        Recent Posts
+    </div>
+    <div class="row justify-content-center">
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="Acceso cross-account limitado a EKS con IAM Identity Center">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="Acceso cross-account limitado a EKS con IAM Identity Center">Acceso cross-account …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>El pedido parece simple: alguien de otro equipo necesita entrar a un cluster EKS para ver logs y meterse en un pod a diagnosticar. No tiene que poder tocar nada. Y está en otra cuenta de AWS.
+Suena a diez minutos de trabajo. No lo es, por dos razones que no son obvias hasta que chocás con ellas:
+Las …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/acceso-cross-account-eks-iam-identity-center/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/mcp-servers-en-operaciones/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="MCP no es para chatbots: cinco servidores sobre infraestructura real">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/mcp-servers-en-operaciones/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="MCP no es para chatbots: cinco servidores sobre infraestructura real">MCP no es para chatbots: …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>Casi todo lo que se escribe sobre MCP (Model Context Protocol) asume que el objetivo final es un asistente conversacional. En mi caso no fue así ni una sola vez.
+Los servidores MCP que construí en el último año fueron sobre sistemas que ya existían y que nadie iba a reemplazar: un wiki corporativo, …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/mcp-servers-en-operaciones/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 pt-2">
+            <div class="card h-100">
+                
+                <div class="card-header">
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/">
+                        <img src="/images/post.jpg" class="card-img-top" alt="Cómo estructuré un proyecto real para que lo construya un agente">
+                    </a>
+                </div>
+                
+                <div class="card-body bg-transparent p-3 shadow-sm">
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/" class="primary-font card-title">
+                        <h5 class="card-title bg-transparent" title="Cómo estructuré un proyecto real para que lo construya un agente">Cómo estructuré un …</h5>
+                    </a>
+                    <div class="card-text secondary-font">
+                        <p>Trabajar con un agente de IA en un proyecto de un día es fácil. Trabajar con uno durante cuatro meses, sobre una aplicación con backend, frontend, base de datos e integraciones externas, es otra cosa completamente distinta.
+El problema no es la capacidad del modelo. Es que cada sesión arranca de …</p>
+                    </div>
+                </div>
+                <div class="mt-auto card-footer">
+                    <span class="float-start">Aug 16, 2026</span>
+                    <a href="/blogs/ciclo-de-vida-desarrollo-con-agentes/" class="float-end btn btn-outline-info btn-sm">Read</a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<div class="text-center pt-2">
+    
+    <span class="px-1">
+        <a href="https://github.com/GomezJoaquin" aria-label="github">
+            <svg xmlns="http://www.w3.org/2000/svg" width="2.7em" height="2.7em" viewBox="0 0 1792 1792">
+                <path id="footer-socialNetworks-github-svg-path"
+                    d="M522 1352q-8 9-20-3-13-11-4-19 8-9 20 3 12 11 4 19zm-42-61q9 12 0 19-8 6-17-7t0-18q9-7 17 6zm-61-60q-5 7-13 2-10-5-7-12 3-5 13-2 10 5 7 12zm31 34q-6 7-16-3-9-11-2-16 6-6 16 3 9 11 2 16zm129 112q-4 12-19 6-17-4-13-15t19-7q16 5 13 16zm63 5q0 11-16 11-17 2-17-11 0-11 16-11 17-2 17 11zm58-10q2 10-14 14t-18-8 14-15q16-2 18 9zm964-956v960q0 119-84.5 203.5t-203.5 84.5h-224q-16 0-24.5-1t-19.5-5-16-14.5-5-27.5v-239q0-97-52-142 57-6 102.5-18t94-39 81-66.5 53-105 20.5-150.5q0-121-79-206 37-91-8-204-28-9-81 11t-92 44l-38 24q-93-26-192-26t-192 26q-16-11-42.5-27t-83.5-38.5-86-13.5q-44 113-7 204-79 85-79 206 0 85 20.5 150t52.5 105 80.5 67 94 39 102.5 18q-40 36-49 103-21 10-45 15t-57 5-65.5-21.5-55.5-62.5q-19-32-48.5-52t-49.5-24l-20-3q-21 0-29 4.5t-5 11.5 9 14 13 12l7 5q22 10 43.5 38t31.5 51l10 23q13 38 44 61.5t67 30 69.5 7 55.5-3.5l23-4q0 38 .5 103t.5 68q0 22-11 33.5t-22 13-33 1.5h-224q-119 0-203.5-84.5t-84.5-203.5v-960q0-119 84.5-203.5t203.5-84.5h960q119 0 203.5 84.5t84.5 203.5z" />
+
+                <metadata>
+                    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                        xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+                        <rdf:Description about="https://iconscout.com/legal#licenses"
+                            dc:title="Github, Online, Project, Hosting, Square"
+                            dc:description="Github, Online, Project, Hosting, Square" dc:publisher="Iconscout"
+                            dc:date="2016-12-14" dc:format="image/svg+xml" dc:language="en">
+                            <dc:creator>
+                                <rdf:Bag>
+                                    <rdf:li>Font Awesome</rdf:li>
+                                </rdf:Bag>
+                            </dc:creator>
+                        </rdf:Description>
+                    </rdf:RDF>
+                </metadata>
+            </svg>
+        </a>
+    </span>
+    
+
+    
+    <span class="px-1">
+        <a href="https://www.linkedin.com/in/joaquingomezalonso/" aria-label="linkedin">
+            <svg xmlns="http://www.w3.org/2000/svg" width='2.4em' height='2.4em' fill="#fff" aria-label="LinkedIn"
+                viewBox="0 0 512 512">
+                <rect width="512" height="512" fill="#0077b5" rx="15%" />
+                <circle cx="142" cy="138" r="37" />
+                <path stroke="#fff" stroke-width="66" d="M244 194v198M142 194v198" />
+                <path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" />
+            </svg>
+        </a>
+    </span>
+    
+
+    
+
+    
+
+    
+</div><div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-4 text-center">
+            
+            &copy; 2026  All rights reserved
+            <div class="text-secondary">
+                Made with
+                <span class="text-danger">
+                    &#10084;
+                </span>
+                and
+                <a href="https://github.com/gurusabarish/hugo-profile" target="_blank"
+                    title="Designed and developed by gurusabarish">
+                    Hugo Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</footer><script src="/bootstrap-5/js/bootstrap.bundle.min.js"></script>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+</script>
+
+
+    <script src="/js/search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+  <section id="search-content" class="py-2">
+    <div class="container" id="search-results"></div>
+  </section>
+</body>
+
+</html>

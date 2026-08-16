@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Agentes on Joaquín Gómez</title>
+    <link>https://GomezJoaquin.github.io/tags/agentes/</link>
+    <description>Recent content in Agentes on Joaquín Gómez</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 16 Aug 2026 10:00:00 -0300</lastBuildDate>
+    <atom:link href="https://GomezJoaquin.github.io/tags/agentes/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Cómo estructuré un proyecto real para que lo construya un agente</title>
+      <link>https://GomezJoaquin.github.io/blogs/ciclo-de-vida-desarrollo-con-agentes/</link>
+      <pubDate>Sun, 16 Aug 2026 10:00:00 -0300</pubDate>
+      <guid>https://GomezJoaquin.github.io/blogs/ciclo-de-vida-desarrollo-con-agentes/</guid>
+      <description>Trabajar con un agente de IA en un proyecto de un día es fácil. Trabajar con uno durante cuatro meses, sobre una aplicación con backend, frontend, base de datos e integraciones externas, es otra cosa completamente distinta.&#xA;El problema no es la capacidad del modelo. Es que cada sesión arranca de cero. El agente no recuerda por qué elegiste DateOnly en lugar de DateTime hace seis semanas, ni que ya descartaste un estado intermedio en la máquina de estados porque el cliente lo pidió así.</description>
+    </item>
+  </channel>
+</rss>
